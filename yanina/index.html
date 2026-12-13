@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora de viaje · Yanina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* VOICE: cálido y claro, para una mamá que quiere saber dónde están sus hijos.
+   IDEA: un itinerario de viaje impreso con una "tarjeta de ahora" como la pantalla de un aeropuerto.
+   PICTURE: la tarjeta grande de "Ahora están en…" con la hora y el lugar.
+   COLOUR y TYPE: azul mar profundo, arena, acento sol; Sora + Nunito Sans.
+   LAYOUT: tarjeta de ahora, consulta de otro momento, días en tira, cronograma con horas colgadas, hoteles y emergencias. */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#0e1b22);--card:light-dark(#fffdf9,#15262f);--ink:light-dark(#14262e,#e8eef0);--mut:light-dark(#5d6d73,#9fb1b7);--line:light-dark(#e3dace,#26404b);--sea:light-dark(#0d5470,#58b6d6);--seaInk:light-dark(#ffffff,#06202b);--sun:light-dark(#e8912e,#f2aa52);--soft:light-dark(#eaf3f6,#183441)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+a{color:var(--sea);font-weight:700}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 56px;display:flex;flex-direction:column;gap:18px}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.intro .hint{font-size:14px;opacity:.85;background:rgba(0,0,0,.18);padding:8px 14px;border-radius:999px}
+.intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;background:#000;color:#fff;transition:opacity 2s ease}
+.intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b4a66 0%,#1a7fa3 55%,#f6c77b 100%);opacity:0;transition:opacity 1.5s ease}
+.intro>*{position:relative;opacity:0;transition:opacity 1.5s ease}
+.intro.show::before,.intro.show>*{opacity:1}
+.intro>.hint{opacity:1}
+.intro.out{opacity:0;pointer-events:none}
+.dl{transform-box:fill-box;transform-origin:50% 100%;animation:baila .9s ease-in-out infinite alternate}
+.dl:nth-child(2){animation-delay:-.15s}.dl:nth-child(3){animation-delay:-.3s}.dl:nth-child(4){animation-delay:-.45s}.dl:nth-child(5){animation-delay:-.6s}.dl:nth-child(6){animation-delay:-.75s}
+@keyframes baila{0%{transform:translateY(4px) rotate(-10deg) scale(1)}50%{transform:translateY(-10px) rotate(0deg) scale(1.12)}100%{transform:translateY(4px) rotate(10deg) scale(1)}}
+.intro h2{font-size:clamp(24px,7vw,34px);text-align:center}
+.intro p{margin:0;text-align:center;opacity:.9}
+.intro svg{width:min(92vw,420px);height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.25))}
+.ibtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ibtn button{min-height:50px;padding:0 22px;border-radius:999px;border:0;font-weight:700;font-size:17px;cursor:pointer}
+.ibtn .go{background:#f2aa52;color:#1b1206}
+.ibtn .skip{background:rgba(255,255,255,.18);color:#fff}
+.mus{position:fixed;right:14px;bottom:14px;z-index:40;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.15);cursor:pointer}
+</style>
+<div class="intro" id="intro" role="dialog" aria-label="Bienvenida">
+  <h2>¡Nos vamos a Brasil!</h2>
+  <svg viewBox="0 0 400 480" aria-hidden="true">
+    <defs><clipPath id="mapclip"><rect width="400" height="480" rx="26"/></clipPath><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d8fb8"/><stop offset="1" stop-color="#0c5878"/></linearGradient></defs>
+    <rect width="400" height="480" rx="26" fill="url(#sea)"/>
+    <g clip-path="url(#mapclip)" stroke="#fff" stroke-linejoin="round">
+      <path d="M7.5,-5L7.4,-4.6L7.5,-3.5L8,-1.8L8.9,0.7L9,2.4L8.4,3.6L8.1,4.6L8.1,5.5L8.4,6.1L8.8,6.4L9,7.1L9.1,8.1L9.6,9.1L10.6,10L11,10.9L10.8,11.8L10.9,12.3L11.2,12.5L11.4,12.3L11.8,12.1L12.1,12.2L12.8,13.4L12.9,13.6L13.3,14.6L13.4,15.4L14.5,15.8L15.6,16.1L16.2,16.5L17.5,17.7L18.5,18.5L19.8,19.1L20.2,20.2L21.1,21.7L23.3,22.3L25.9,22.6L27.5,22.9L29.5,22.1L30.8,22.2L32.2,22.8L32.8,23.2L33.8,24L35.4,25L36.7,25.4L37.6,24.8L38.4,24.6L39.1,24.8L39.4,26L39.8,26.7L40.5,27.3L42.2,28.7L43.1,29.3L44.2,29.3L46.3,30.3L48.6,31.2L49.8,31.3L51,31.2L51.8,31.6L52.1,32.7L54.1,34.9L55,35.8L56.1,36.6L59,36.6L59.8,36.8L61.1,36.6L64.9,36.2L65.6,36.1L67.8,37.1L70.4,38.5L72.1,39.6L73.2,40.2L73.9,41.2L74.4,42.2L74.6,43.4L74.3,44.4L73.8,44.9L73.7,45.6L73.9,46.7L74.7,47.7L75,48.8L75.5,50.9L76,51.6L76.4,58.1L74.6,58.1L72.2,58.2L72.9,58.8L74.9,61.2L76.8,63.5L77.1,67.1L77.3,69.3L77.5,72.5L77.6,74.4L82.3,74.6L87.5,74.8L93.9,75L99.5,75.3L100.1,75.2L101,75L101.6,74.6L102.1,74.6L102.1,75.4L102,76.4L102,77.5L100.4,79.7L100.3,80.4L100.5,83.4L101.1,85.7L101.4,87.9L102,88.5L103.9,89.7L106.8,91.8L107.9,92L108.9,91.8L109.5,92.6L109.6,94L111.2,97.9L112.2,100.3L112.6,101.1L113.4,101.6L113.3,101.9L112.6,102L112.4,102.5L111.5,105.3L110.3,108.9L109.6,111.4L110.2,111.5L110.3,112.2L110.4,113.3L109.6,113.4L109.3,113.8L108.3,115.9L107,118.6L105.7,121.5L104.9,123.2L106.3,124.4L108.5,126.5L108.2,127.1L107.2,127.4L106.4,127.6L105.8,128.4L105.4,128.9L104.5,129.1L104.8,126.8L104.5,124.7L104.3,124.2L100.4,121.8L96.8,119.6L92.1,116.7L86.1,116.8L79.9,116.8L74,118.1L68.1,119.4L65.4,120L59.8,121.2L56.6,121.8L55.7,124.1L54.5,127.6L53.2,129.6L51.7,131.8L49.7,134.8L49.7,138.5L49.7,142L48.2,146.9L47,151.1L45.8,155.2L45,158L44.7,158.7L44.5,158.5L43.4,157.6L42.5,156.1L42.2,155.3L42.1,155.3L36.4,155.3L31,155.4L30.5,155.7L29.6,155.7L29.1,155.4L28.5,155.4L27.7,155.8L27,156.4L24.9,160.6L23.9,162.4L23.1,164.1L22.5,166.8L22.4,167.3L21.7,166.3L20.7,163.8L20.3,162.4L19.7,160.7L18.6,158.6L17.3,158L16.5,157.8L15.4,157.4L13.4,156.9L12.6,156.8L6.8,156.8L6.4,156.7L4.2,156.9L3.1,156.8L1.9,155.6L-0.8,153.6L-1.3,153L-2.3,152.6L-2.9,152.5L-3.3,152.9L-3.8,154.6L-4.3,156.1L-4.9,157L-5,157L-5,-5Z" fill="#e6dfcc" stroke-width=".8"/><path d="M104.5,129.1L104.8,130.2L105,131L105.4,131.5L105.9,132.3L106.3,132.7L106.6,133.4L106.5,134.2L106.7,135.2L106.9,136.1L107.2,136.4L107.8,136.6L108.1,137.4L107.9,137.8L108,138.3L108.2,138.8L108,139.2L108.1,139.6L108.5,139.9L108.9,141L109,142.9L108.5,144L108.2,144.8L108.1,145.3L108.4,146.1L107.9,147L107.4,148.1L107.5,148.8L107.6,149.6L107.6,150.3L107.8,151L107.6,151.8L107.4,152.5L107.4,153.2L107.6,154.1L107.2,154.9L106.9,155.4L106.9,156L107.3,156.9L108.3,157.3L109,157.4L109.8,156.9L110.4,156.8L111.4,157.2L112.4,158L113.6,158.1L114.8,158.2L115.6,158.4L116.8,158.2L118.1,158.4L119.6,158.9L120.8,159.2L122,159.2L123,159.1L124,158.7L124.9,158.7L125.6,158L126,157.3L126.4,156.8L127.4,156.4L128,156.7L128.6,157.9L129.6,158.6L130.1,159.2L130.8,159.4L132.4,159.4L133.4,159.4L134.6,159.8L135.3,159.8L136,160.4L136.6,161.2L136.7,162.7L137.3,163.9L138,164.3L138.4,165L138.3,166L137.9,167L138,168.1L138.4,169.2L138.4,170.2L138.7,171.2L139.2,172L139.4,173.4L139.3,174.4L139.6,175L139.8,175.8L139.5,176.5L139.4,177.4L139.5,178.2L139.8,178.9L140.5,179.8L140.8,181.3L140.8,182.4L141.1,183.6L141.8,184.2L142.8,184.4L144.1,184.6L145.6,184.3L146.9,184L147.6,183.6L149.1,182.7L150.4,182.2L151,181.8L151.7,181.6L153,182.2L154.1,182.9L155.1,183.9L156.8,185L156.5,185.3L155.7,186.2L155.8,187.3L156.3,188.8L155.8,192L154.5,197L154,199.9L154.2,200.8L153.7,202.2L151.9,205.4L151.8,207.5L151.6,213.8L150.9,218.3L149.9,221.7L149,223.5L148.2,223.7L147.5,224.2L147.2,225.1L146.5,225.8L145.5,226.3L144.9,227L144.8,227.6L143.9,228L142.1,228.3L141,228.8L140.7,229.7L140,230.4L139.1,230.9L138.7,231.8L138.8,233L138.2,234L137.1,234.9L136.1,234.9L135.2,234.1L134,233.5L132.4,233.3L131.2,233.5L130.1,234.2L129.2,235.2L128.4,236.7L127.5,236.9L126.5,236L125.3,235.7L123.8,236.1L122.6,235.9L121.7,235.3L120.4,235.2L118.5,235.7L114.8,235.1L109.2,233.4L104.4,232.7L98.6,233.3L98.1,231.6L98.4,230.6L99.3,229.9L100,229.1L100.2,228.2L100.8,227.5L101.9,227L102.4,226.5L102.2,226L102.4,225.6L103,225.2L103.4,224.6L103.5,223.8L103.7,223.4L104.1,223.1L104.1,222.6L104,220.8L104,219.4L104.2,218.3L104.6,217.7L104.9,217.5L105.1,217.1L105.2,216.4L105.6,215.8L107.4,214.5L108.1,213.8L108.2,213.2L108.5,212.4L109.6,210.6L109.9,209.7L110,209.3L110.3,208.8L111.6,207.8L112.4,206.9L112.5,206L112.2,205L111.4,203.8L109,201L107.2,199.7L104.9,198.6L103.3,198.3L102.6,198.7L101.8,198.4L101,197.4L99.7,196.7L97,195.8L90.8,192.5L88.4,191L87.5,190L85.2,188.2L81.4,185.7L78.5,184.5L76.5,184.5L73.3,183.8L68.8,182.2L66.2,180.7L65.6,179.3L63.9,177.9L61.3,176.4L59.9,175.5L59.8,175L59.1,174.4L57.6,173.7L56,172.4L54.3,170.6L52.4,167.9L50.5,164.2L48.4,161.7L46.1,160.4L45,159.5L45,159.1L44.7,158.7L45,158L45.8,155.2L47,151.1L48.2,146.9L49.7,142L49.7,138.5L49.7,134.8L51.7,131.8L53.2,129.6L54.5,127.6L55.7,124.1L56.6,121.8L59.8,121.2L65.4,120L68.1,119.4L74,118.1L79.9,116.8L86.1,116.8L92.1,116.7L96.8,119.6L100.4,121.8L104.3,124.2L104.5,124.7L104.8,126.8Z" fill="#e6dfcc" stroke-width=".8"/><path d="M168.4,332.9L167.7,333.5L167,334.7L166.2,337.4L163.4,341.1L162.8,343.2L159.9,345.4L157.8,347.9L156.4,347.9L155.1,348.9L148,352.2L145.4,351.6L143.5,351.6L141.7,350.1L137.7,349.6L135.2,350.2L131.7,351.8L130.7,351.7L130,351.7L128.1,351L127.1,349.6L122,348L117.7,344.4L112.7,344.3L108.9,344.8L108.4,344.3L108,343.4L107.2,342L103.9,338.8L101.3,335.7L100.8,332.6L101.2,329.2L101.9,325.2L101.8,324L102.8,323.3L103.7,323.2L104.6,322.1L105.4,320.6L105.6,319.4L105,317.2L104.5,314.2L104,312.7L105,310.4L105.1,309.2L104.5,308.2L104.3,307.2L104.6,306.1L104.5,305.1L104.1,304.1L104.4,303.3L105.4,302.7L106.1,301.7L106.6,300.3L106.8,299.3L106.8,298.6L106.5,298L106,297.4L106.2,296.1L107.4,294.3L108.1,292.7L108.4,291.3L108.4,290.1L108,289.3L108.2,288.7L108.9,288.4L109.2,287.4L109.1,285.2L108.4,283.3L108.9,281.8L110.5,280.1L111.3,278.7L111.4,277.7L111.9,277.1L112.6,278.2L114.9,278.5L117.2,278.6L117.5,278.3L118.4,276.4L119.6,275.9L120.8,275.7L122.2,275.8L123.7,277L127.9,281.1L131,283.9L131.9,285.2L132.8,286.2L133.3,287.1L133.1,289.5L133.1,290.6L133.3,290.9L134,290.9L135,290.7L135.9,290.2L136.6,289.4L137.3,288.8L137.8,288.5L138,288L138.3,287.4L138.6,287.3L139.2,287.7L140.7,289.1L141.8,290.4L142.1,291.1L142.5,291.9L142.9,292.5L143.3,293.1L144.4,294L145.5,294.5L146.2,294L148.1,295.7L152.1,297.2L152.9,298.1L153.6,299.4L155.1,301.3L157,303L158.7,303.7L160.2,304.2L161.1,304.5L161.6,305.2L162.6,305.9L163.2,306.2L163.4,306.8L164,308.2L164.6,310L165.3,311.6L166.8,313.2L168.5,314.4L170.2,315.2L171.2,316L171.7,316.9L170.5,318.2L169.2,319.9L168.1,321.3L166.9,322.2L166.5,322.8L166.3,323.8L166.3,329.1L166.2,331L166.3,331.6L166.4,331.9L167.2,332.4L168,332.9Z" fill="#e6dfcc" stroke-width=".8"/>
+      <path d="M23.5,485L23.4,484.3L22.4,483L20.1,482L18,482.3L15.8,484.1L13.7,484.7L13.6,485L-5,485L-5,157L-4.9,157L-4.3,156.1L-3.8,154.6L-3.3,152.9L-2.9,152.5L-2.3,152.6L-1.3,153L-0.8,153.6L1.9,155.6L3.1,156.8L4.2,156.9L6.4,156.7L6.8,156.8L12.6,156.8L13.4,156.9L15.4,157.4L16.5,157.8L17.3,158L18.6,158.6L19.7,160.7L20.3,162.4L20.7,163.8L21.7,166.3L22.4,167.3L22.5,166.8L23.1,164.1L23.9,162.4L24.9,160.6L27,156.4L27.7,155.8L28.5,155.4L29.1,155.4L29.6,155.7L30.5,155.7L31,155.4L36.4,155.3L42.1,155.3L42.2,155.3L42.5,156.1L43.4,157.6L44.5,158.5L44.7,158.7L45,159.1L45,159.5L46.1,160.4L48.4,161.7L50.5,164.2L52.4,167.9L54.3,170.6L56,172.4L57.6,173.7L59.1,174.4L59.8,175L59.9,175.5L61.3,176.4L63.9,177.9L65.6,179.3L66.2,180.7L68.8,182.2L73.3,183.8L76.5,184.5L78.5,184.5L81.4,185.7L85.2,188.2L87.5,190L88.4,191L90.8,192.5L97,195.8L99.7,196.7L101,197.4L101.8,198.4L102.6,198.7L103.3,198.3L104.9,198.6L107.2,199.7L109,201L111.4,203.8L112.2,205L112.5,206L112.4,206.9L111.6,207.8L110.3,208.8L110,209.3L109.9,209.7L109.6,210.6L108.5,212.4L108.2,213.2L108.1,213.8L107.4,214.5L105.6,215.8L105.2,216.4L105.1,217.1L104.9,217.5L104.6,217.7L104.2,218.3L104,219.4L104,220.8L104.1,222.6L104.1,223.1L103.7,223.4L103.5,223.8L103.4,224.6L103,225.2L102.4,225.6L102.2,226L102.4,226.5L101.9,227L100.8,227.5L100.2,228.2L100,229.1L99.3,229.9L98.4,230.6L98.1,231.6L98.6,233.3L104.4,232.7L109.2,233.4L114.8,235.1L118.5,235.7L120.4,235.2L121.7,235.3L122.6,235.9L123.8,236.1L125.3,235.7L126.5,236L127.5,236.9L128.4,236.7L129.2,235.2L130.1,234.2L131.2,233.5L132.4,233.3L134,233.5L135.2,234.1L136.1,234.9L137.1,234.9L138.2,234L138.8,233L138.7,231.8L139.1,230.9L140,230.4L140.7,229.7L141,228.8L142.1,228.3L143.9,228L144.8,227.6L144.9,227L145.5,226.3L146.5,225.8L147.2,225.1L147.5,224.2L148.2,223.7L149,223.5L149.9,221.7L150.9,218.3L151.6,213.8L151.8,207.5L152.8,207.5L153.3,208L154.1,208.2L154.9,207.6L155.6,207.4L156.7,207.4L157.2,206.8L158,206.7L158.4,207L158.9,207.4L159.8,207.5L160.6,208.5L161.5,208.9L161.8,210L162.4,213.1L163.4,215L164.4,217.1L164.4,218L163.9,219L163.8,220.3L163.4,223.7L163.3,224.9L163.6,225.7L163.8,226.9L163.2,228.3L162.2,230.5L161.1,231L160.9,231.1L159.5,232.3L158.5,232.8L157.9,232.5L157.3,233L156.5,234.4L155.6,235L154,235.4L153.5,235.5L152.6,235.5L151.8,235.8L151.1,236.6L150.4,236.8L149.6,236.6L148.9,236.9L148.3,237.6L148,238.4L147.9,239.3L147.2,239.9L146.1,240.2L145.8,240.6L145.8,241.2L145.3,241.7L143.4,242.2L142.1,243L141.2,244.2L140.3,245L138.9,245.5L137,246.8L136.7,247.6L137.5,248.3L137.7,248.9L137.5,249.4L136.9,249.5L135.9,249.1L135.2,249L134.8,249.3L134.6,249.7L134.6,250.4L134.2,250.8L133.5,251.1L133.1,251.6L132.9,252.5L132,253.6L130.3,254.9L129.1,256.6L128.1,258.8L127,260.3L125.7,261L124.8,261.9L124.4,263.2L123.1,265.2L120.8,267.9L118.8,269.8L117,270.8L116,272L115.8,273.3L114.6,274.7L112.5,276.3L111.9,277.1L111.9,277.1L111.4,277.7L111.3,278.7L110.5,280.1L108.9,281.8L108.4,283.3L109.1,285.2L109.2,287.4L108.9,288.4L108.2,288.7L108,289.3L108.4,290.1L108.4,291.3L108.1,292.7L107.4,294.3L106.2,296.1L106,297.4L106.5,298L106.8,298.6L106.8,299.3L106.6,300.3L106.1,301.7L105.4,302.7L104.4,303.3L104.1,304.1L104.5,305.1L104.6,306.1L104.3,307.2L104.5,308.2L105.1,309.2L105,310.4L104,312.7L103.7,314.2L104.4,320.4L104,321.3L103.3,322.3L102.6,322.4L101.6,322.2L101,322.9L100.6,325.6L99.4,331.7L99.6,333.1L100.6,335.4L100.9,336.9L101.2,338.1L101.5,340.2L100.9,341.2L100.4,341.3L99.7,341.9L100.4,344.5L101.1,345.7L102.9,348.1L109.8,351.6L112.7,353.6L116,356.3L117.7,359.2L117.9,361.5L115.3,365.1L115,368L115.5,370.1L116.5,372L119,374.6L120.8,375.5L123.3,375.4L123.8,376.1L124,376.7L124.4,381.8L124.4,383.7L123.6,385.5L118.8,393.7L114.7,398.7L113.2,401.5L112.7,404.5L111.4,405.9L104.3,410.4L93.2,414.5L84.3,416.6L82.3,417.3L68,419.6L65.2,420L61.6,419.8L58.6,420.1L55.4,419.4L52.4,418.7L50.8,416.9L48.8,416.7L48.3,417.6L49.3,419.9L48.8,422.6L49.4,424.3L50.5,424.6L51.6,425.4L52.6,426.5L51,426.6L51.6,427.5L52.3,428L52.2,429.9L51.6,434.3L50,435.3L49.5,435.5L49,436.5L48,440.8L47.6,443.6L48.1,445.4L50,449.1L49.3,451.6L48.1,453L42.7,455.7L40.5,456.8L37.2,457.6L31.7,457.7L29.7,457.5L25,455L21.5,453.5L18.4,452.3L15.3,451.6L15.7,451.2L15.9,450.6L15.1,450.2L14.4,450.1L12.4,451.5L11.6,452.8L11.3,453.9L11.3,456.8L11.6,459.1L13.1,464.9L13.2,468.1L12.6,472.2L13.5,474.5L14.7,475.6L17.4,476.7L18.4,477.4L19.5,477.3L19.9,477.6L19.7,478.1L19,479.1L19,480.2L21.1,480.5L23.1,480.3L25.3,479.8L25.9,479L25.9,477.5L23.3,477.2L23.6,476.6L25.6,476L28.1,474.9L29.4,474.7L30.3,475.4L30.8,476.1L31.6,477.8L32,480L32.1,482.7L31.8,485L23.5,485ZM55,423L55.1,424.1L54.4,424L52.8,422.9L52.2,422L52.1,421.5L53.8,422L54.6,422.4Z" fill="#d7e8f4" stroke-width="1.2"/>
+      <path d="M394.8,-5L394.7,-4.9L394.5,-4.8L391.5,-3.4L389.7,-2.3L387.5,-0.3L385.4,2.8L385,3.3L384.2,3L384.2,4.7L382.5,7.2L381.9,7.6L381.9,6.9L382.3,6.3L382.4,5.7L382.4,5L381.9,5.5L380.8,7.5L381.2,8.9L380.4,11L377.5,17.1L373.9,22.2L373.1,23.8L370.1,27.2L368,28.9L367.4,28.9L366.7,28.8L366.3,26.1L364.6,24.5L364.1,24.2L363.4,25.9L362.8,26.4L362,26.5L362.9,27.2L363.2,28.1L362.2,29.8L362.2,31.4L360.6,33.1L359.6,34.4L359.1,36L358.8,37.4L359.6,37L359.9,37.3L360.1,37.8L360,38.5L359.5,39.8L359.6,43L359.4,43.7L359.9,44.5L360.5,43.1L360.8,43.5L359.2,52.1L359.8,56L360,60.4L360.8,64.7L361.5,68.5L361.6,68.8L360.5,73.3L359.2,77.7L358.4,81.3L357.8,85.2L357.3,87.1L357.1,89L357.7,93.6L357.9,94.4L356.3,96.5L354.5,97.5L353.5,98.4L351.3,102.1L350.1,107.6L350.1,110.5L350.7,116.6L350.2,119.1L349.6,120.7L348.8,121.8L346.6,123.1L344.8,126.3L344,129.7L342.7,131L342.4,132.8L341.4,134.9L338.7,137.9L337,138.8L336.1,139.7L335.6,141.5L333.9,144.4L332.7,148.2L333,149.6L333.1,149.8L333.5,154.2L333.3,155.3L331.7,156.6L325.6,158.8L323.9,159.8L320.2,163.7L320.1,164.6L320.2,166L320.8,166.7L320.1,167.5L319.4,169L318.4,168.9L312.3,168.9L309,169.4L307.2,169.3L306.5,168.9L305.6,168.4L305.3,167.6L305.8,166.5L305.5,165.8L304.6,165.8L303.6,166.1L303.4,166.8L303.5,167.3L303.9,168L304.1,168.9L303.7,169.7L301.8,169.8L299.6,170.5L296.9,170.8L294.7,171.3L293.7,170.6L294.7,170.3L296.1,170.5L297.6,169.9L297.3,169.3L295.1,168.5L292.7,169L291.3,170L288.4,169.9L284.8,170.6L284.2,171.3L284.3,172.8L285.1,173.1L285.7,173.8L285.1,174.4L284.4,174.6L280.6,175.3L277.1,178.1L275.6,178.5L274.4,179.7L274.2,180.8L273.8,181.4L273,181.5L271.1,180.9L268.7,180.9L267.1,181.3L258.3,185.9L255.1,187.8L251.5,191.5L245.5,195.8L242.2,198.3L241.7,198.9L241.1,199L240.1,199.5L240.6,199.9L241.2,200L240.9,201.4L239.7,202.5L237.3,205.1L236.8,204.9L237.5,203.5L236.3,203.5L234.6,203L233.9,203.5L234.3,204.9L233.6,205.5L232.5,205.6L231.4,205.4L230.2,204.4L230.8,206.2L233.2,206.7L234.3,207.1L234.7,207.8L232.7,211L231.1,211.5L231,211.9L231.8,211.9L232.3,212.8L231.7,216.4L231,217.1L230.5,217.1L230,217.7L230.7,218.9L231.3,219.8L231.2,221.5L231,222.9L231,224.2L231.8,226.8L232.1,229.5L232.4,230.5L232.6,231.6L232.1,232.6L232.4,234.2L231.4,237L231.9,241.1L231.7,244.8L231.3,246.8L230.8,248.4L229.4,250.4L229.3,252.4L226.4,254.3L223,256.9L220,260L216.7,264.4L212.9,271.1L209.4,280.7L205.1,288.1L203.4,290.7L201.1,293.7L198,297.1L193.9,300.6L189.3,303.7L187.7,305.1L186.1,307.1L185.7,306.3L186.1,304.9L185.9,303.9L185.8,302.6L186.8,302.4L188.1,303.2L188.8,302.7L189.3,302.1L190.9,301.8L194,298.4L196.4,297.1L197.7,294.9L197.9,293.8L197.8,291.5L198.6,290.9L200.3,291.1L200.6,290.5L200.5,289.7L200.8,288.1L203.1,286.7L204.1,285.1L203.8,280.7L204.2,280.6L205.1,281.2L205.6,280.9L206,279.1L205.8,278.1L204.7,277.8L200.9,279.9L199.7,279.9L199.5,278.2L197.6,277.4L196.9,276L196.7,275.1L196,274.7L196.1,276.4L196.3,277.9L197.9,279.8L197.5,280.5L196.7,281.4L196.2,283.3L196.2,285.8L195.8,285L195.2,284.6L195,287.3L193.9,288.3L193.5,289.3L193.8,290.5L193.2,291.3L190.4,293.4L187.7,294.9L187,295.6L186.8,297.3L186.3,299L185.1,300.5L184.1,303.5L184.1,304.8L184.4,306.7L185,307.9L184.1,308.8L183,310.4L182.1,312.2L179.9,319.1L178,323.3L176.5,325.3L174.4,327.5L168.4,332.9L168,332.9L167.2,332.4L166.4,331.9L166.3,331.6L166.2,331L166.3,329.1L166.3,323.8L166.5,322.8L166.9,322.2L168.1,321.3L169.2,319.9L170.5,318.2L171.7,316.9L171.2,316L170.2,315.2L168.5,314.4L166.8,313.2L165.3,311.6L164.6,310L164,308.2L163.4,306.8L163.2,306.2L162.6,305.9L161.6,305.2L161.1,304.5L160.2,304.2L158.7,303.7L157,303L155.1,301.3L153.6,299.4L152.9,298.1L152.1,297.2L148.1,295.7L146.2,294L145.5,294.5L144.4,294L143.3,293.1L142.9,292.5L142.5,291.9L142.1,291.1L141.8,290.4L140.7,289.1L139.2,287.7L138.6,287.3L138.3,287.4L138,288L137.8,288.5L137.3,288.8L136.6,289.4L135.9,290.2L135,290.7L134,290.9L133.3,290.9L133.1,290.6L133.1,289.5L133.3,287.1L132.8,286.2L131.9,285.2L131,283.9L127.9,281.1L123.7,277L122.2,275.8L120.8,275.7L119.6,275.9L118.4,276.4L117.5,278.3L117.2,278.6L114.9,278.5L112.6,278.2L111.9,277.1L112.5,276.3L114.6,274.7L115.8,273.3L116,272L117,270.8L118.8,269.8L120.8,267.9L123.1,265.2L124.4,263.2L124.8,261.9L125.7,261L127,260.3L128.1,258.8L129.1,256.6L130.3,254.9L132,253.6L132.9,252.5L133.1,251.6L133.5,251.1L134.2,250.8L134.6,250.4L134.6,249.7L134.8,249.3L135.2,249L135.9,249.1L136.9,249.5L137.5,249.4L137.7,248.9L137.5,248.3L136.7,247.6L137,246.8L138.9,245.5L140.3,245L141.2,244.2L142.1,243L143.4,242.2L145.3,241.7L145.8,241.2L145.8,240.6L146.1,240.2L147.2,239.9L147.9,239.3L148,238.4L148.3,237.6L148.9,236.9L149.6,236.6L150.4,236.8L151.1,236.6L151.8,235.8L152.6,235.5L153.5,235.5L154,235.4L155.6,235L156.5,234.4L157.3,233L157.9,232.5L158.5,232.8L159.5,232.3L160.9,231.1L161.1,231L162.2,230.5L163.2,228.3L163.8,226.9L163.6,225.7L163.3,224.9L163.4,223.7L163.8,220.3L163.9,219L164.4,218L164.4,217.1L163.4,215L162.4,213.1L161.8,210L161.5,208.9L160.6,208.5L159.8,207.5L158.9,207.4L158.4,207L158,206.7L157.2,206.8L156.7,207.4L155.6,207.4L154.9,207.6L154.1,208.2L153.3,208L152.8,207.5L151.8,207.5L151.9,205.4L153.7,202.2L154.2,200.8L154,199.9L154.5,197L155.8,192L156.3,188.8L155.8,187.3L155.7,186.2L156.5,185.3L156.8,185L155.1,183.9L154.1,182.9L153,182.2L151.7,181.6L151,181.8L150.4,182.2L149.1,182.7L147.6,183.6L146.9,184L145.6,184.3L144.1,184.6L142.8,184.4L141.8,184.2L141.1,183.6L140.8,182.4L140.8,181.3L140.5,179.8L139.8,178.9L139.5,178.2L139.4,177.4L139.5,176.5L139.8,175.8L139.6,175L139.3,174.4L139.4,173.4L139.2,172L138.7,171.2L138.4,170.2L138.4,169.2L138,168.1L137.9,167L138.3,166L138.4,165L138,164.3L137.3,163.9L136.7,162.7L136.6,161.2L136,160.4L135.3,159.8L134.6,159.8L133.4,159.4L132.4,159.4L130.8,159.4L130.1,159.2L129.6,158.6L128.6,157.9L128,156.7L127.4,156.4L126.4,156.8L126,157.3L125.6,158L124.9,158.7L124,158.7L123,159.1L122,159.2L120.8,159.2L119.6,158.9L118.1,158.4L116.8,158.2L115.6,158.4L114.8,158.2L113.6,158.1L112.4,158L111.4,157.2L110.4,156.8L109.8,156.9L109,157.4L108.3,157.3L107.3,156.9L106.9,156L106.9,155.4L107.2,154.9L107.6,154.1L107.4,153.2L107.4,152.5L107.6,151.8L107.8,151L107.6,150.3L107.6,149.6L107.5,148.8L107.4,148.1L107.9,147L108.4,146.1L108.1,145.3L108.2,144.8L108.5,144L109,142.9L108.9,141L108.5,139.9L108.1,139.6L108,139.2L108.2,138.8L108,138.3L107.9,137.8L108.1,137.4L107.8,136.6L107.2,136.4L106.9,136.1L106.7,135.2L106.5,134.2L106.6,133.4L106.3,132.7L105.9,132.3L105.4,131.5L105,131L104.8,130.2L104.5,129.1L105.4,128.9L105.8,128.4L106.4,127.6L107.2,127.4L108.2,127.1L108.5,126.5L106.3,124.4L104.9,123.2L105.7,121.5L107,118.6L108.3,115.9L109.3,113.8L109.6,113.4L110.4,113.3L110.3,112.2L110.2,111.5L109.6,111.4L110.3,108.9L111.5,105.3L112.4,102.5L112.6,102L113.3,101.9L113.4,101.6L112.6,101.1L112.2,100.3L111.2,97.9L109.6,94L109.5,92.6L108.9,91.8L107.9,92L106.8,91.8L103.9,89.7L102,88.5L101.4,87.9L101.1,85.7L100.5,83.4L100.3,80.4L100.4,79.7L102,77.5L102,76.4L102.1,75.4L102.1,74.6L101.6,74.6L101,75L100.1,75.2L99.5,75.3L93.9,75L87.5,74.8L82.3,74.6L77.6,74.4L77.5,72.5L77.3,69.3L77.1,67.1L76.8,63.5L74.9,61.2L72.9,58.8L72.2,58.2L74.6,58.1L76.4,58.1L76,51.6L75.5,50.9L75,48.8L74.7,47.7L73.9,46.7L73.7,45.6L73.8,44.9L74.3,44.4L74.6,43.4L74.4,42.2L73.9,41.2L73.2,40.2L72.1,39.6L70.4,38.5L67.8,37.1L65.6,36.1L64.9,36.2L61.1,36.6L59.8,36.8L59,36.6L56.1,36.6L55,35.8L54.1,34.9L52.1,32.7L51.8,31.6L51,31.2L49.8,31.3L48.6,31.2L46.3,30.3L44.2,29.3L43.1,29.3L42.2,28.7L40.5,27.3L39.8,26.7L39.4,26L39.1,24.8L38.4,24.6L37.6,24.8L36.7,25.4L35.4,25L33.8,24L32.8,23.2L32.2,22.8L30.8,22.2L29.5,22.1L27.5,22.9L25.9,22.6L23.3,22.3L21.1,21.7L20.2,20.2L19.8,19.1L18.5,18.5L17.5,17.7L16.2,16.5L15.6,16.1L14.5,15.8L13.4,15.4L13.3,14.6L12.9,13.6L12.8,13.4L12.1,12.2L11.8,12.1L11.4,12.3L11.2,12.5L10.9,12.3L10.8,11.8L11,10.9L10.6,10L9.6,9.1L9.1,8.1L9,7.1L8.8,6.4L8.4,6.1L8.1,5.5L8.1,4.6L8.4,3.6L9,2.4L8.9,0.7L8,-1.8L7.5,-3.5L7.4,-4.6L7.5,-5L394.8,-5ZM291.6,171.8L292,172.2L291.3,172.2L290.4,172.5L289,172.8L288.5,172.3L289.7,171.5L290.1,170.9L290.4,171L290.8,171.4ZM232.2,219.7L232,219.9L231.1,218L232.8,216.3L233.4,217L232.9,218.4L232.4,219.4ZM276.5,182.7L276.5,183.5L276,183.1L274.5,183.4L274,182.8L276,180.3L276.4,180.7L276.7,181.2L276.9,181.8L276.7,182.2ZM363.4,30.7L362.9,31L362.8,30.1L364.2,29L364.4,27.7L365.1,28.3L365.3,29L365.3,29.3ZM361.3,35.9L360.9,36.7L360.3,36.5L360.1,36L359.7,35.5L359.9,35.1L360.3,34.8L361.2,34.9ZM233.5,240.2L232.6,240.8L232.8,237.3L233.3,236.1L233.8,235.2L234.5,234.7L234.9,235.4L234.6,237.2L233.4,239.3Z" fill="#7cc48a" stroke-width="1.2"/>
+    </g>
+    <g font-family="Nunito Sans,system-ui,sans-serif" font-weight="700" fill="#14262e" opacity=".5" font-size="11"><text x="139.3" y="310.7" text-anchor="middle">URUGUAY</text><text x="100.7" y="174.7" text-anchor="middle">PARAGUAY</text></g>
+    <text x="14" y="300" font-family="Sora,system-ui,sans-serif" font-weight="700" font-size="16" fill="#3a6e93">ARGENTINA</text>
+    <g fill="#fff" opacity=".8"><ellipse cx="330" cy="330" rx="30" ry="10"/><ellipse cx="350" cy="322" rx="20" ry="9"/><ellipse cx="290" cy="430" rx="26" ry="9"/></g>
+    <g class="brasil" font-family="Sora,system-ui,sans-serif" font-weight="700" font-size="40" stroke="#002776" stroke-width="2.5" paint-order="stroke">
+      <text class="dl" x="128" y="112" fill="#009c3b">B</text><text class="dl" x="162" y="112" fill="#ffdf00">R</text><text class="dl" x="196" y="112" fill="#009c3b">A</text><text class="dl" x="232" y="112" fill="#ffdf00">S</text><text class="dl" x="264" y="112" fill="#009c3b">I</text><text class="dl" x="281" y="112" fill="#ffdf00">L</text>
+    </g>
+    <path id="ruta" d="M101.6 346.8 Q190 322 232.7 237.5 Q258 192 304.4 168.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" opacity=".6"/>
+    <path id="estela" d="M101.6 346.8 Q190 322 232.7 237.5 Q258 192 304.4 168.5" fill="none" stroke="#f2aa52" stroke-width="4" stroke-linecap="round"/>
+    <g font-family="Nunito Sans,system-ui,sans-serif" font-weight="800" font-size="14" stroke="#fff" stroke-width="3" paint-order="stroke" fill="#14262e">
+      <circle cx="101.6" cy="346.8" r="6.5" fill="#f2aa52" stroke="#fff" stroke-width="2"/><text x="93.6" y="368.8" text-anchor="middle">Buenos Aires</text>
+      <circle cx="232.7" cy="237.5" r="6.5" fill="#f2aa52" stroke="#fff" stroke-width="2"/><text x="220.7" y="242.5" text-anchor="end">Florianópolis</text>
+      <circle cx="304.4" cy="168.5" r="6.5" fill="#f2aa52" stroke="#fff" stroke-width="2"/><text x="294.4" y="156.5" text-anchor="end">Río de Janeiro</text>
+    </g>
+    <g id="avion"><g transform="scale(1.25)"><path d="M14 0 L4 -2 L-3 -11 L-7 -11 L-3 -2 L-10 -2 L-13 -6 L-16 -6 L-14 0 L-16 6 L-13 6 L-10 2 L-3 2 L-7 11 L-3 11 L4 2 Z" fill="#fff" stroke="#0b4a66" stroke-width="1.2" stroke-linejoin="round"/></g></g>
+  </svg>
+  <p>Ramiro, Valen y Bauti · del 21 de diciembre al 3 de enero</p>
+  <p class="hint" id="introHint" hidden>Tocá la pantalla para escuchar la música</p>
+</div>
+<div class="wrap">
+
+<style>
+.top p{margin:4px 0 0;color:var(--mut)}
+.top h1{font-size:clamp(28px,7vw,40px)}
+</style>
+<header class="top">
+  <h1>Hola, Yanina</h1>
+  <p>Acá vas a ver dónde está Valen en cada momento del viaje a Brasil, del lunes 21 de diciembre (día 0, la salida de casa) al domingo 3 de enero (día 13, la llegada). En Brasil es la misma hora que en Argentina.</p>
+</header>
+
+<style>
+.now{background:var(--sea);color:var(--seaInk);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(13,84,112,.22)}
+.now .lab{font-weight:700;opacity:.85;font-size:15px}
+.now .clock{font-family:Sora,sans-serif;font-size:clamp(34px,10vw,52px);font-weight:700;line-height:1}
+.now h2{font-size:clamp(24px,6.4vw,34px)}
+.now .what{margin:0;font-size:17px}
+.now .meta{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.now .meta a{color:inherit}
+.res a,.ht a{display:block}
+.now .next{margin:0;font-size:15px;opacity:.92}
+.kind{align-self:flex-start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sun);color:#1b1206}
+</style>
+<section class="now" id="now" aria-live="polite"></section>
+
+<style>
+.alerta[hidden]{display:none}
+.alerta{position:fixed;inset:0;z-index:60;background:rgba(10,20,25,.55);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px 14px}
+.alerta>div{background:var(--card);color:var(--ink);border-radius:22px;border-top:8px solid #e2452f;max-width:460px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.alerta h2{font-size:22px;color:#c2361f}
+.alerta p{margin:0}
+.alerta a,.alerta button{min-height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.alerta .wa{background:#25d366;color:#06351a}
+.alerta .tel{background:#e2452f;color:#fff}
+.alerta .cl{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:700}
+.alerta small{color:var(--mut);font-size:13px;text-align:center}
+</style>
+<div class="alerta" id="alerta" role="alertdialog" aria-labelledby="alertaT" hidden><div>
+  <h2 id="alertaT">Alerta por tormenta muy fuerte</h2>
+  <p id="alertaTxt">Hay una tormenta muy fuerte en la zona donde están. Lo más probable es que estén a resguardo.</p>
+  <p><b>Comunicate con Ramiro para quedarte tranquila.</b></p>
+  <a class="wa" href="https://wa.me/5492236934105" target="_blank" rel="noopener">Llamar a Ramiro por WhatsApp</a>
+  <a class="tel" href="tel:+5492236934105">Llamar a Ramiro: 223 693-4105</a>
+  <small>En WhatsApp tocá el teléfono de arriba para llamarlo. Funciona aunque él no tenga roaming.</small>
+  <button type="button" class="cl" id="alertaX">Cerrar</button>
+</div></div>
+<style>
+.wx[hidden],.intro[hidden]{display:none!important}
+.wx{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center}
+.wx .ic{font-size:44px;line-height:1;grid-row:span 2}
+.wx .main{font-family:Sora,sans-serif;font-weight:700;font-size:20px}
+.wx .sub{color:var(--mut);font-size:15px}
+.sem{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 12px;margin-top:6px;font-weight:600}
+.sem i{flex:0 0 auto;display:flex;gap:5px;background:#1d2327;border-radius:999px;padding:5px 7px}
+.sem i b{width:14px;height:14px;border-radius:50%;background:#3b4348}
+.sem.g{background:light-dark(#e6f4ea,#15301f)}.sem.g i b:nth-child(3){background:#2fb45a;box-shadow:0 0 8px #2fb45a}
+.sem.y{background:light-dark(#fff4d6,#3a3014)}.sem.y i b:nth-child(2){background:#f4c21b;box-shadow:0 0 8px #f4c21b}
+.sem.r{background:light-dark(#fde4df,#3a1d16)}.sem.r i b:nth-child(1){background:#e2452f;box-shadow:0 0 8px #e2452f}
+</style>
+<section class="wx" id="wx" aria-live="polite" hidden></section>
+
+<style>
+.tips{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.tips h2{font-size:20px}
+.tips ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tips li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:start}
+.tips li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);margin-top:6px}
+.tips b{color:var(--ink)}
+.tips span{color:var(--mut)}
+</style>
+<section class="tips" aria-labelledby="tipsT">
+  <h2 id="tipsT">Para tener en cuenta</h2>
+  <ul>
+    <li><p style="margin:0"><b>Los horarios con "aprox." son estimados.</b> <span>Pueden correrse un poco según el tránsito o los micros.</span></p></li>
+    <li><p style="margin:0"><b>Si llueve, algún paseo puede cambiar de día.</b> <span>La Ilha do Campeche, por ejemplo, pasa al lunes 28 si hay mal tiempo.</span></p></li>
+    <li><p style="margin:0"><b>En los micros largos puede haber ratos sin señal.</b> <span>Son dos viajes de toda la noche: el martes 29 a Río y el viernes 1 de vuelta a Florianópolis.</span></p></li>
+    <li><p style="margin:0"><b>En los vuelos los celulares van en modo avión.</b> <span>El martes 22 de 14:20 a 16:20 (GOL G3 9477) y el sábado 2 de 21:55 a 00:12 (JetSMART JA 3837). Buscando el número del vuelo en Google se puede seguir en vivo.</span></p></li>
+    <li><p style="margin:0"><b>En la isla y en las playas puede costar comunicarse.</b> <span>Si no responden enseguida, es lo normal en esos lugares.</span></p></li>
+    <li><p style="margin:0"><b>En Año Nuevo las redes se saturan.</b> <span>Cerca de la medianoche hay mucha gente en la playa y los mensajes pueden tardar.</span></p></li>
+    <li><p style="margin:0"><b>En Brasil es la misma hora que en Argentina.</b> <span>La hora que ves acá es la de ellos.</span></p></li>
+  </ul>
+</section>
+
+<style>
+.ask{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ask h2{font-size:20px}
+.ask .row{display:flex;gap:10px;flex-wrap:wrap}
+.ask select,.ask input{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 12px;font-size:16px;flex:1 1 160px}
+.res{background:var(--soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.res b{font-size:17px}
+.res p{margin:0}
+.res .wxq{font-weight:700;color:var(--sea)}
+</style>
+<section class="ask" aria-labelledby="askT">
+  <h2 id="askT">¿Dónde van a estar…?</h2>
+  <div class="row">
+    <select id="qd" aria-label="Día"></select>
+    <input id="qt" type="time" value="11:00" aria-label="Hora">
+  </div>
+  <div class="res" id="qr" aria-live="polite"></div>
+</section>
+
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px;scrollbar-width:thin}
+.chip{flex:0 0 auto;scroll-snap-align:center;min-width:72px;min-height:70px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.chip small{font-size:13px;color:var(--mut);font-weight:700}
+.chip span{font-family:Sora,sans-serif;font-size:19px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--sea);color:var(--seaInk);border-color:var(--sea)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.85}
+.chip.today{box-shadow:inset 0 0 0 3px var(--sun)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.dh{padding:18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.dh .d{color:var(--sea);font-weight:700;font-size:14px}
+.dh h3{font-size:clamp(21px,5.6vw,26px)}
+.dh p{margin:0;color:var(--mut)}
+.tl{list-style:none;margin:0;padding:8px 18px 18px}
+.tl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl .t{font-family:Sora,sans-serif;font-weight:700;font-size:17px;color:var(--sea);text-align:right}
+.tl .x b{display:block;font-size:16.5px}
+.tl .x p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.ct{display:flex;flex-direction:column;gap:2px}
+.tl .k{display:inline-block;font-size:13px;font-weight:700;color:var(--sun);margin-bottom:2px}
+.tl li.on{background:var(--soft);margin-inline:-18px;padding-inline:18px}
+.nav{display:flex;gap:10px}
+.nav button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:14px;font-weight:700;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+</style>
+<section aria-labelledby="crono" style="display:flex;flex-direction:column;gap:12px">
+  <h2 id="crono" style="font-size:22px">Cronograma día por día</h2>
+  <nav class="strip" id="strip" aria-label="Días del viaje"></nav>
+  <article class="day" id="day"></article>
+  <div class="nav"><button type="button" id="prev">← Día anterior</button><button type="button" id="next">Día siguiente →</button></div>
+</section>
+
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.box h2{font-size:20px}
+.ht{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.ht b{font-size:17px}
+.ht span{color:var(--mut);font-size:15px}
+.em{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.em div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.em small{display:block;color:var(--mut);font-size:13px}
+.em b{font-size:20px;font-family:Sora,sans-serif}
+.foot{color:var(--mut);font-size:14px;margin:0}
+</style>
+<section class="box" aria-labelledby="hot">
+  <h2 id="hot">Dónde duermen</h2>
+  <div class="ht"><b>22 al 29 de diciembre · Hotel Cecomtur (Rede Andrade)</b><span>Rua Arcipreste Paiva 107, Centro, Florianópolis, Santa Catarina</span><a href="https://wa.me/554898680548" target="_blank" rel="noopener">WhatsApp del hotel: +55 48 9868-0548</a><a href="tel:+554833077619">Recepción: +55 48 3307-7619</a><a href="https://www.google.com/maps/search/?api=1&query=-27.595844,-48.5493759" target="_blank" rel="noopener">Abrir mapa</a></div>
+  <div class="ht"><b>Del 30 de diciembre al 1 de enero · eSuites Hotel Recreio Shopping</b><span>Av. das Américas 19021, Recreio dos Bandeirantes, Río de Janeiro</span><a href="tel:+552136093400">Teléfono del hotel: +55 21 3609-3400</a><a href="https://www.google.com/maps/search/?api=1&query=-23.0216982,-43.4888184" target="_blank" rel="noopener">Abrir mapa</a></div>
+</section>
+
+
+
+</div>
+
+<script>
+{
+const MOM="Yanina";
+const L={hotel:"-27.595844,-48.5493759",fln:"-27.6745466,-48.5461562",rita:"-27.5975303,-48.5581724",mercado:"-27.5973775,-48.5529167",rodoBC:"-26.9945526,-48.6475563",uni:"-27.0053054,-48.6036112",mata:"-27.0004391,-48.5975492",lara:"-26.9983895,-48.5895862",ocean:"-27.0055854,-48.6164154",desfile:"-27.0046405,-48.6164093",armacao:"-27.7442843,-48.5076271",campeche:"-27.6955,-48.4645",barra:"-27.5740887,-48.4312669",canas:"-27.4322575,-48.4582115",mole:"-27.6031736,-48.4350122",mirante:"-27.6007367,-48.4813383",joaq:"-27.6293577,-48.4490173",lagoa:"-27.6036,-48.4677",novo:"-22.8991915,-43.2090622",esuites:"-23.0216982,-43.4888184",rec:"-23.028926,-43.4670126",pontal:"-23.0359526,-43.4699195",prainha:"-23.0411689,-43.5057336",eze:"-34.8164701,-58.5372424"};
+const H1={n:"Hotel Cecomtur",a:"Rua Arcipreste Paiva 107, Centro, Florianópolis",c:"H1",l:L.hotel};
+const H2={n:"eSuites Hotel Recreio Shopping",a:"Av. das Américas 19021, Recreio dos Bandeirantes, Río de Janeiro",c:"H2",l:L.esuites};
+const CT={H1:'<a href="https://wa.me/554898680548" target="_blank" rel="noopener">WhatsApp del hotel: +55 48 9868-0548</a><a href="tel:+554833077619">Recepción: +55 48 3307-7619</a>',H2:'<a href="tel:+552136093400">Teléfono del hotel: +55 21 3609-3400</a>'};
+const hotelNight=(s,e,h,x)=>[s,e,"hotel","Descansan en el "+h.n,h.a,h.l,h.c,x||""];
+/* [inicio, fin, tipo, qué, dirección, coordenadas, contacto, nota, aprox] — horas de Argentina y Brasil (UTC-3) */
+const S=[
+["2026-12-21T22:45","2026-12-21T23:10","viaje","Salen de casa: empieza el viaje","Mar del Plata","","",""],
+["2026-12-21T23:10","2026-12-22T01:09","espera","Esperan el tren en la Estación Ferroautomotora","Av. Pedro Luro 4700, Mar del Plata","Estación Ferroautomotora, Av. Pedro Luro 4700, Mar del Plata","",""],
+["2026-12-22T01:09","2026-12-22T07:30","viaje","Tren nocturno a Constitución (Buenos Aires)","Trenes Argentinos","","","",1],
+["2026-12-22T07:30","2026-12-22T09:30","viaje","Colectivo 8 al aeropuerto de Ezeiza","Sale de Estación Constitución","Estación Constitución, Buenos Aires","","",1],
+["2026-12-22T09:30","2026-12-22T14:20","espera","Aeropuerto de Ezeiza: check-in y embarque","Aeropuerto Internacional de Ezeiza",L.eze,"",""],
+["2026-12-22T14:20","2026-12-22T16:20","vuelo","Vuelo GOL G3 9477 a Florianópolis","En el aire","","","Se puede seguir buscando G3 9477"],
+["2026-12-22T16:20","2026-12-22T17:30","viaje","Llegan a Florianópolis y van al hotel","Aeropuerto de Florianópolis",L.fln,"",""],
+["2026-12-22T17:30","2026-12-22T18:30","hotel","Check-in en el Hotel Cecomtur",H1.a,H1.l,H1.c,""],
+["2026-12-22T18:30","2026-12-22T21:00","paseo","Paseo por el centro: Mercado Público y Praça XV","A pocas cuadras del hotel",L.mercado,"",""],
+hotelNight("2026-12-22T21:00","2026-12-23T07:15",H1),
+["2026-12-23T07:15","2026-12-23T09:05","viaje","Micro a Balneário Camboriú (~1 h 30)","Sale de la terminal Rita Maria, Av. Paulo Fontes 1101, Florianópolis",L.rita,"","",1],
+["2026-12-23T09:05","2026-12-23T15:15","paseo","Parque Unipraias: teleférico, selva y playa de Laranjeiras","Av. Atlântica 6006, Barra Sul, Balneário Camboriú",L.uni,"",""],
+["2026-12-23T15:15","2026-12-23T19:00","paseo","Oceanic Aquarium, playa y cena en Barra Sul","Rua 4000, 133, Barra Sul, Balneário Camboriú",L.ocean,"",""],
+["2026-12-23T19:00","2026-12-23T20:45","paseo","Desfile de Navidad en la Avenida Atlântica","Av. Atlântica y Rua 4000, Balneário Camboriú",L.desfile,"",""],
+["2026-12-23T20:45","2026-12-23T23:35","viaje","Micro de vuelta a Florianópolis (sale 21:45)","Terminal de Camboriú, Av. Santa Catarina 347",L.rodoBC,"","",1],
+hotelNight("2026-12-23T23:35","2026-12-24T07:30",H1),
+["2026-12-24T07:30","2026-12-24T09:00","viaje","Van a Praia da Armação y cruzan en barco","Sur de la isla de Florianópolis",L.armacao,"",""],
+["2026-12-24T09:00","2026-12-24T16:00","paseo","Día en la Ilha do Campeche","Isla frente a Praia da Armação",L.campeche,"","Con mal tiempo no hay barcos: se quedan en Florianópolis"],
+["2026-12-24T16:00","2026-12-24T17:00","viaje","Vuelven al hotel","Praia da Armação → centro","","",""],
+hotelNight("2026-12-24T17:00","2026-12-25T09:30",H1,"Nochebuena en el hotel"),
+["2026-12-25T09:30","2026-12-25T16:30","paseo","Barra da Lagoa: canal y piscinas naturales","Barra da Lagoa, Florianópolis",L.barra,"",""],
+hotelNight("2026-12-25T16:30","2026-12-26T08:30",H1),
+["2026-12-26T08:30","2026-12-26T17:00","paseo","Playa de Canasvieiras","Norte de la isla de Florianópolis",L.canas,"",""],
+hotelNight("2026-12-26T17:00","2026-12-27T09:00",H1),
+["2026-12-27T09:00","2026-12-27T18:30","paseo","Playa en Praia Mole","Este de la isla de Florianópolis",L.mole,"",""],
+["2026-12-27T18:30","2026-12-27T19:30","paseo","Atardecer en el Mirante da Lagoa","Mirador sobre la Lagoa da Conceição",L.mirante,"",""],
+hotelNight("2026-12-27T19:30","2026-12-28T09:00",H1),
+["2026-12-28T09:00","2026-12-28T13:00","paseo","Dunas de Joaquina","Praia da Joaquina, Florianópolis",L.joaq,"","Si el 24 no pudieron ir a la isla, hoy van a la Ilha do Campeche"],
+["2026-12-28T13:00","2026-12-28T17:00","paseo","Lagoa da Conceição: almuerzo y laguna","Lagoa da Conceição, Florianópolis",L.lagoa,"",""],
+hotelNight("2026-12-28T17:00","2026-12-29T12:00",H1,"Última noche en Florianópolis"),
+["2026-12-29T12:00","2026-12-29T12:30","paseo","Dejan el hotel y almuerzan en el Mercado Público","Centro de Florianópolis",L.mercado,"",""],
+["2026-12-29T12:30","2026-12-30T08:30","viaje","Micro a Río de Janeiro (unas 20 h, toda la noche)","Sale de la terminal Rita Maria, llega a la Rodoviária Novo Rio",L.rita,"","Horario exacto: se confirma al comprar el pasaje",1],
+["2026-12-30T08:30","2026-12-30T10:00","viaje","Llegan a Río y van al hotel (~1 h)","Rodoviária Novo Rio → Recreio",L.novo,"","",1],
+["2026-12-30T10:00","2026-12-30T14:00","paseo","Playa de Recreio","Praia do Recreio, Río de Janeiro",L.rec,"",""],
+["2026-12-30T14:00","2026-12-30T16:30","hotel","Check-in en el eSuites Hotel Recreio Shopping",H2.a,H2.l,H2.c,""],
+["2026-12-30T16:30","2026-12-30T18:45","paseo","Pedra do Pontal: caminata y atardecer","Recreio dos Bandeirantes, Río de Janeiro",L.pontal,"",""],
+hotelNight("2026-12-30T18:45","2026-12-31T07:30",H2),
+["2026-12-31T07:30","2026-12-31T12:30","paseo","Playas Prainha y Grumari","A 15 min del hotel",L.prainha,"",""],
+["2026-12-31T12:30","2026-12-31T22:45","hotel","Descanso y cena de Año Nuevo en el hotel",H2.a,H2.l,H2.c,""],
+["2026-12-31T22:45","2027-01-01T00:45","paseo","Año Nuevo en la playa de Recreio (Posto 11)","Av. Lúcio Costa, Recreio dos Bandeirantes",L.rec,"","Mucha gente: puede costar comunicarse"],
+hotelNight("2027-01-01T00:45","2027-01-01T09:00",H2),
+["2027-01-01T09:00","2027-01-01T12:00","paseo","Última mañana de playa en Recreio","Praia do Recreio, Río de Janeiro",L.rec,"",""],
+["2027-01-01T12:00","2027-01-01T15:30","espera","Dejan el hotel y esperan en Recreio Shopping",H2.a,H2.l,"",""],
+["2027-01-01T15:30","2027-01-01T17:15","viaje","Van a la Rodoviária Novo Rio","Av. Francisco Bicalho 1, Río de Janeiro",L.novo,"",""],
+["2027-01-01T17:15","2027-01-02T13:05","viaje","Micro de vuelta a Florianópolis (toda la noche)","Llega a la terminal Rita Maria de Florianópolis",L.rita,"",""],
+["2027-01-02T13:05","2027-01-02T18:55","espera","Tarde en Florianópolis antes del vuelo","Florianópolis","","","",1],
+["2027-01-02T18:55","2027-01-02T21:55","espera","Aeropuerto de Florianópolis: check-in y embarque","Aeropuerto Internacional de Florianópolis",L.fln,"",""],
+["2027-01-02T21:55","2027-01-03T00:12","vuelo","Vuelo JetSMART JA 3837 a Ezeiza","En el aire","","","Se puede seguir buscando JA 3837"],
+["2027-01-03T00:12","2027-01-03T01:30","espera","Llegan a Ezeiza y sacan el micro","Aeropuerto Internacional de Ezeiza",L.eze,"","",1],
+["2027-01-03T01:30","2027-01-03T07:30","viaje","Micro de Ezeiza a Mar del Plata","Ruta 2, de noche","","","",1]
+].map(r=>({s:Date.parse(r[0]+":00-03:00"),e:Date.parse(r[1]+":00-03:00"),k:r[2],w:r[3],a:r[4],l:r[5],c:r[6],x:r[7],ap:!!r[8],d:r[0].slice(0,10)}));
+const KIND={viaje:"En viaje",vuelo:"Volando",hotel:"En el hotel",paseo:"De paseo",espera:"En espera"};
+const DOW=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const z=ms=>new Date(ms-3*3600e3);
+const hm=ms=>{const d=z(ms);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
+const dayName=ms=>{const d=z(ms);return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" de "+MES[d.getUTCMonth()]};
+const ymd=ms=>z(ms).toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const map=l=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(l);
+const $=id=>document.getElementById(id);
+const DN=ms=>Math.round((Date.parse(ymd(ms)+"T12:00:00-03:00")-Date.parse("2026-12-21T12:00:00-03:00"))/864e5);
+const START=S[0].s,END=S[S.length-1].e;
+const at=ms=>S.find(g=>ms>=g.s&&ms<g.e);
+const until=g=>(ymd(g.e)!==ymd(g.s)?"hasta las "+hm(g.e)+" del "+dayName(g.e):"hasta las "+hm(g.e));
+function detail(g){
+  let h="";
+  if(g.a)h+="<span>"+esc(g.a)+"</span>";
+  if(g.c)h+=CT[g.c];
+  if(g.l)h+='<a href="'+map(g.l)+'" target="_blank" rel="noopener">Abrir mapa</a>';
+  return h;
+}
+function drawNow(){
+  const t=Date.now(),box=$("now");let h='<span class="lab">Ahora · '+esc(dayName(t))+'</span><span class="clock n">'+hm(t)+'</span>';
+  if(t<START){const dd=Math.ceil((Date.parse("2026-12-21T00:00:00-03:00")-t)/864e5);
+    h+="<h2>Todavía no salieron</h2><p class=\"what\">Salen de casa el lunes 21 de diciembre a la noche"+(dd>0?" · faltan "+dd+(dd===1?" día":" días"):"")+".</p><p class=\"next\">Abajo tenés todo el cronograma día por día.</p>";}
+  else if(t>=END){h+="<h2>Ya están de vuelta en casa</h2><p class=\"what\">Llegaron a Mar del Plata el domingo 3 de enero a la mañana.</p>";}
+  else{const g=at(t)||S.filter(x=>x.s<=t).pop(),i=S.indexOf(g),nx=S[i+1];
+    h+='<span class="kind">Día '+DN(t)+' del viaje · '+KIND[g.k]+'</span><h2>'+esc(g.w)+'</h2><p class="what">Desde las '+hm(g.s)+', '+esc(until(g))+(g.ap?" (aprox.)":"")+'.</p>';
+    const m=detail(g);if(m||g.x)h+='<div class="meta">'+m+(g.x?"<span>"+esc(g.x)+"</span>":"")+"</div>";
+    if(nx)h+='<p class="next">Después, a las '+hm(nx.s)+": "+esc(nx.w)+".</p>";}
+  box.innerHTML=h;
+}
+/* clima donde están ahora (Open-Meteo, gratis y sin clave) y semáforo tranquilo */
+const WXP={mdp:["Mar del Plata",-38.0,-57.55],fln:["Florianópolis",-27.596,-48.549],bc:["Balneário Camboriú",-26.99,-48.63],rio:["Río de Janeiro (Recreio)",-23.02,-43.49]};
+function wxPlace(t){const T=x=>Date.parse(x+":00-03:00");
+  if(t<T("2026-12-22T14:20"))return WXP.mdp;
+  if(t>=T("2026-12-23T07:15")&&t<T("2026-12-23T23:35"))return WXP.bc;
+  if(t<T("2026-12-29T12:30"))return WXP.fln;
+  if(t<T("2027-01-01T17:15"))return WXP.rio;
+  if(t<T("2027-01-02T21:55"))return WXP.fln;
+  return WXP.mdp;}
+const WXC=c=>c===0?["☀️","Despejado"]:c<=2?["🌤️","Algo nublado"]:c===3?["☁️","Nublado"]:c<=48?["🌫️","Neblina"]:c<=57?["🌦️","Llovizna"]:c<=63?["🌧️","Lluvia"]:c<=67?["🌧️","Lluvia fuerte"]:c<=77?["🌨️","Frío con aguanieve"]:c<=81?["🌦️","Chaparrones"]:c===82?["🌧️","Chaparrones fuertes"]:c<=86?["🌨️","Aguanieve"]:c===95?["⛈️","Tormenta"]:["⛈️","Tormenta fuerte"];
+/* punto exacto: las coordenadas del lugar donde están en ese momento; si van en viaje, la ciudad */
+const LN={hotel:"Hotel Cecomtur",fln:"el aeropuerto",rita:"la terminal Rita Maria",mercado:"el centro",rodoBC:"Balneário Camboriú",uni:"Balneário Camboriú",mata:"Balneário Camboriú",lara:"Balneário Camboriú",ocean:"Balneário Camboriú",desfile:"Balneário Camboriú",armacao:"Praia da Armação",campeche:"Ilha do Campeche",barra:"Barra da Lagoa",canas:"Canasvieiras",mole:"Praia Mole",mirante:"Lagoa da Conceição",joaq:"Joaquina",lagoa:"Lagoa da Conceição",novo:"la Rodoviária Novo Rio",esuites:"eSuites Recreio",rec:"Recreio",pontal:"Pedra do Pontal",prainha:"Prainha y Grumari",eze:"Ezeiza"};
+const LK={};for(const k in L)LK[L[k]]=k;
+/* punto exacto: las coordenadas del lugar donde están en ese momento; si van en viaje, la ciudad */
+function wxSpot(t){const c=wxPlace(t),g=(t>=START&&t<END)?at(t):null;
+  if(g&&g.l&&LK[g.l]){const [la,lo]=g.l.split(",").map(Number),nm=LN[LK[g.l]],city=c[0].replace(" (Recreio)","");return [nm.indexOf(city.split(" ")[0])>=0||city.indexOf(nm)>=0?nm:nm+", "+city,la,lo];}
+  return c;}
+async function drawWx(){
+  const box=$("wx"),pl=wxSpot(Date.now());
+  try{
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+pl[1]+"&longitude="+pl[2]+"&current=temperature_2m,weather_code,precipitation,wind_gusts_10m,is_day&hourly=weather_code,precipitation,wind_gusts_10m&forecast_hours=6&timezone=America%2FSao_Paulo&models=best_match";
+    const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json(),c=d.current;
+    const codes=[c.weather_code].concat(d.hourly.weather_code||[]),rain=Math.max(c.precipitation||0,...(d.hourly.precipitation||[0])),gust=Math.max(c.wind_gusts_10m||0,...(d.hourly.wind_gusts_10m||[0]));
+    let lvl="g",msg="Todo tranquilo: el tiempo está normal.";
+    if(codes.some(x=>x===96||x===99)||gust>=90){lvl="r";msg="Alerta por tormenta muy fuerte en la zona. Lo más probable es que estén resguardados. Comunicate con Ramiro: 223 693-4105.";}
+    else if(codes.some(x=>x===95||x===65||x===82)||rain>=8||gust>=60){lvl="y";msg="Atención: hay tormenta o lluvia fuerte en la zona. Es común en verano y seguro están a resguardo.";}
+    let [ic,txt]=WXC(c.weather_code);if(c.weather_code===0&&!c.is_day)ic="🌙";
+    box.innerHTML='<span class="ic" aria-hidden="true">'+ic+'</span><span class="main">'+esc(txt)+" · "+Math.round(c.temperature_2m)+'°</span><span class="sub">El tiempo ahora en '+esc(pl[0])+' · actualizado '+hm(Date.now())+'</span><div class="sem '+lvl+'"><i aria-hidden="true"><b></b><b></b><b></b></i><span>'+esc(msg)+"</span></div>";
+    box.hidden=false;
+    if(lvl==="r"){let seen=null;try{seen=sessionStorage.getItem("alertaVista");}catch(e){}
+      if(!seen){$("alertaTxt").textContent="Hay una tormenta muy fuerte en la zona donde están ("+pl[0]+"). Lo más probable es que estén a resguardo.";$("alerta").hidden=false;}}
+  }catch(e){box.hidden=true;}
+}
+$("alertaX").addEventListener("click",()=>{$("alerta").hidden=true;try{sessionStorage.setItem("alertaVista","1");}catch(e){}});
+drawWx();setInterval(drawWx,15*60000);
+/* consulta de otro momento */
+const DAYS=[];for(let ms=Date.parse("2026-12-21T12:00:00-03:00");ms<=Date.parse("2027-01-03T12:00:00-03:00");ms+=864e5)DAYS.push(ymd(ms));
+const qd=$("qd"),qt=$("qt");
+qd.innerHTML=DAYS.map(d=>{const ms=Date.parse(d+"T12:00:00-03:00");const s=dayName(ms);return'<option value="'+d+'">Día '+DN(ms)+' · '+s[0].toUpperCase()+s.slice(1)+"</option>"}).join("");
+function ask(){
+  const ms=Date.parse(qd.value+"T"+(qt.value||"11:00")+":00-03:00"),r=$("qr");
+  if(isNaN(ms)){r.innerHTML="<p>Elegí un día y una hora.</p>";return;}
+  if(ms<START){r.innerHTML="<b>Todavía en casa, en Mar del Plata</b><p>Salen de casa el lunes 21 a las 22:45.</p>";return;}
+  if(ms>=END){r.innerHTML="<b>Ya en casa, en Mar del Plata</b><p>Llegan el domingo 3 de enero a la mañana.</p>";return;}
+  const g=at(ms);
+  r.innerHTML='<span class="kind" style="align-self:flex-start;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sun);color:#1b1206">'+KIND[g.k]+"</span><b>"+esc(g.w)+"</b><p>De "+hm(g.s)+" "+esc(until(g).replace("hasta las","a"))+(g.ap?" (aprox.)":"")+"</p>"+'<p style="display:flex;flex-direction:column;gap:2px">'+detail(g)+"</p>"+(g.x?"<p>"+esc(g.x)+"</p>":"");
+  askWx(ms);
+}
+let askSeq=0;
+async function askWx(ms){const r=$("qr"),seq=++askSeq,pl=wxSpot(ms),now=Date.now();
+  if(ms<now-2*864e5||ms>now+14*864e5){const p=document.createElement("p");p.className="wxq";p.textContent="El pronóstico del clima aparece cuando faltan menos de 15 días.";r.append(p);return;}
+  try{const h=ymd(ms)+"T"+String(z(ms).getUTCHours()).padStart(2,"0")+":00";
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+pl[1]+"&longitude="+pl[2]+"&hourly=temperature_2m,weather_code&timezone=America%2FSao_Paulo&models=best_match&past_days=2&start_hour="+h+"&end_hour="+h;
+    const d=await (await fetch(u)).json();if(seq!==askSeq)return;const c=d.hourly.weather_code[0],tt=d.hourly.temperature_2m[0];if(c==null)return;
+    const [ic,txt]=WXC(c);const p=document.createElement("p");p.className="wxq";p.textContent=(ms<now-36e5?"Clima que hubo: ":ms<now+36e5?"Ahora: ":"Pronóstico: ")+ic+" "+txt+" · "+Math.round(tt)+"° en "+pl[0];r.append(p);}catch(e){}}
+qd.addEventListener("change",ask);qt.addEventListener("input",ask);
+/* cronograma */
+const TITLE={"2026-12-21":"Salida de Mar del Plata","2026-12-22":"Viaje a Florianópolis","2026-12-23":"Día en Balneário Camboriú","2026-12-24":"Ilha do Campeche · Nochebuena","2026-12-25":"Navidad en Barra da Lagoa","2026-12-26":"Playa de Canasvieiras","2026-12-27":"Praia Mole y la Lagoa","2026-12-28":"Joaquina y la Lagoa","2026-12-29":"Micro a Río de Janeiro","2026-12-30":"Llegada a Río · Recreio","2026-12-31":"Playas y Año Nuevo","2027-01-01":"Micro de vuelta a Florianópolis","2027-01-02":"Vuelo a Buenos Aires","2027-01-03":"Llegada a casa"};
+const CITY={"2026-12-21":"Mar del Plata","2026-12-22":"Mar del Plata → Florianópolis","2026-12-23":"Balneário Camboriú (vuelven a dormir a Florianópolis)","2026-12-24":"Florianópolis","2026-12-25":"Florianópolis","2026-12-26":"Florianópolis","2026-12-27":"Florianópolis","2026-12-28":"Florianópolis","2026-12-29":"Florianópolis → Río de Janeiro","2026-12-30":"Río de Janeiro","2026-12-31":"Río de Janeiro","2027-01-01":"Río de Janeiro → Florianópolis","2027-01-02":"Florianópolis → Ezeiza","2027-01-03":"Ezeiza → Mar del Plata"};
+const strip=$("strip");let cur=0;
+const todayD=ymd(Date.now()),ti=DAYS.indexOf(todayD);
+const hi=DAYS.indexOf(location.hash.slice(1).replace(/^d/,""));
+cur=hi>=0?hi:(ti>=0?ti:0);
+strip.innerHTML=DAYS.map((d,i)=>{const ms=Date.parse(d+"T12:00:00-03:00"),x=z(ms);return'<button type="button" class="chip'+(d===todayD?" today":"")+'" data-i="'+i+'" aria-label="'+esc(dayName(ms))+'"><small>Día '+i+'</small><span class="n">'+x.getUTCDate()+'/'+(x.getUTCMonth()+1)+'</span><small>'+DOW[x.getUTCDay()].slice(0,3)+'</small></button>'}).join("");
+strip.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)go(+b.dataset.i)});
+function drawDay(){
+  const d=DAYS[cur],ms=Date.parse(d+"T12:00:00-03:00"),t=Date.now();
+  [...strip.children].forEach((c,i)=>c.setAttribute("aria-pressed",String(i===cur)));
+  const segs=S.filter(g=>g.d===d);
+  let h='<header class="dh"><span class="d">Día '+cur+' · '+esc(dayName(ms)[0].toUpperCase()+dayName(ms).slice(1))+" · "+esc(CITY[d])+"</span><h3>"+esc(TITLE[d])+"</h3></header><ol class=\"tl\">";
+  for(const g of segs){
+    const cross=ymd(g.e)!==ymd(g.s);
+    let sub=(cross?"Hasta las "+hm(g.e)+" del "+dayName(g.e)+" · ":"")+(g.a||"");
+    h+='<li'+(t>=g.s&&t<g.e?' class="on"':"")+'><span class="t n">'+hm(g.s)+'</span><div class="x">'+(g.ap?'<span class="k">aprox.</span>':"")+"<b>"+esc(g.w)+"</b>"+(sub?"<p>"+esc(sub)+"</p>":"")+(g.c?'<p class="ct">'+CT[g.c]+"</p>":"")+(g.x?"<p>"+esc(g.x)+"</p>":"")+(g.l?'<p><a href="'+map(g.l)+'" target="_blank" rel="noopener">Abrir mapa</a></p>':"")+"</div></li>";
+  }
+  if(d==="2027-01-03")h+='<li><span class="t n">07:30</span><div class="x"><span class="k">aprox.</span><b>Llegan a casa, en Mar del Plata</b></div></li>';
+  $("day").innerHTML=h+"</ol>";
+  $("prev").disabled=cur===0;$("next").disabled=cur===DAYS.length-1;
+  {const c=strip.children[cur];strip.scrollLeft=c.offsetLeft-strip.offsetLeft-(strip.clientWidth-c.offsetWidth)/2;}
+}
+function go(i){cur=Math.max(0,Math.min(DAYS.length-1,i));try{history.replaceState(null,"","#d"+DAYS[cur])}catch(e){}drawDay();qd.value=DAYS[cur];ask();}
+$("prev").addEventListener("click",()=>go(cur-1));$("next").addEventListener("click",()=>go(cur+1));
+window.addEventListener("hashchange",()=>{const i=DAYS.indexOf(location.hash.slice(2));if(i>=0&&i!==cur)go(i)});
+qd.value=DAYS[cur];
+drawNow();drawDay();ask();
+
+setInterval(()=>{drawNow();drawDay()},60000);
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+<script>
+{
+try{history.scrollRestoration="manual";}catch(e){}window.scrollTo(0,0);
+const intro=document.getElementById("intro"),est=document.getElementById("estela"),av=document.getElementById("avion"),hint=document.getElementById("introHint");
+const L=est.getTotalLength();est.style.strokeDasharray=L;est.style.strokeDashoffset=L;
+function place(f){const p=est.getPointAtLength(L*f),q=est.getPointAtLength(Math.min(L,L*f+1)),r=est.getPointAtLength(Math.max(0,L*f-1));const a=Math.atan2(q.y-r.y,q.x-r.x)*180/Math.PI;av.setAttribute("transform","translate("+p.x+" "+p.y+") rotate("+a+")");est.style.strokeDashoffset=L*(1-f);}
+/* Secuencia, contada desde que arranca la música:
+   0–1,5 s pantalla negra con los primeros acordes · 1,5–3 s aparece la imagen suave
+   3–4 s avión quieto en Buenos Aires · 4–9 s vuela a Río · 9–11 s quieto en Río
+   11–13 s se apagan juntas la imagen y la música */
+const T_SHOW=1.5,T_UP=4,T_ARR=9,T_FADE=11,FADE=2;
+/* música: "Favela Funk Fever" de OpenMindAudio (Pixabay, licencia libre) */
+const au=new Audio("musica.mp3");au.preload="auto";
+let ctx=null,gain=null,withMusic=false,t0=0,running=false,shown=false,faded=false;
+try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ctx=new AC();const src=ctx.createMediaElementSource(au);gain=ctx.createGain();src.connect(gain);gain.connect(ctx.destination);}}catch(e){ctx=null;gain=null;}
+const clock=()=>withMusic&&!au.paused?au.currentTime:(performance.now()-t0)/1000;
+function fadeMusic(){if(au.paused)return;try{if(gain&&ctx&&ctx.state==="running"){gain.gain.setValueAtTime(gain.gain.value,ctx.currentTime);gain.gain.linearRampToValueAtTime(0,ctx.currentTime+FADE);}
+  else{const v0=au.volume,s0=performance.now();const id=setInterval(()=>{const k=Math.min(1,(performance.now()-s0)/(FADE*1000));try{au.volume=Math.max(0,v0*(1-k));}catch(e){}if(k>=1)clearInterval(id);},50);}}catch(e){}
+  setTimeout(()=>{try{au.pause();}catch(e){}},FADE*1000+100);}
+function tick(){const e=clock();
+  if(e>=T_SHOW&&!shown){shown=true;intro.classList.add("show");}
+  if(e<T_UP)place(0);else if(e<T_ARR){let f=(e-T_UP)/(T_ARR-T_UP);f=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;place(f);}else place(1);
+  if(e>=T_FADE&&!faded){faded=true;hint.hidden=true;window.scrollTo(0,0);intro.classList.add("out");fadeMusic();setTimeout(()=>{intro.hidden=true;},FADE*1000+100);return;}
+  requestAnimationFrame(tick);}
+function run(music){if(running)return;running=true;withMusic=music;t0=performance.now();if(!music)hint.hidden=false;requestAnimationFrame(tick);}
+place(0);
+/* arranca la música; la animación se engancha al momento exacto en que empieza a sonar */
+au.addEventListener("playing",()=>{if(!running)run(true);else if(!faded)hint.hidden=true;},{once:false});
+function tryPlay(){try{const go=()=>{const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{run(false);});};if(ctx&&ctx.state!=="running")ctx.resume().then(go,go);else go();}catch(e){run(false);}}
+function begin(){if(document.visibilityState==="hidden"){document.addEventListener("visibilitychange",begin,{once:true});return;}tryPlay();setTimeout(()=>run(false),5000);}
+if(document.readyState==="complete")begin();else window.addEventListener("load",begin,{once:true});
+/* si el celular no deja sonar solo, al tocar la pantalla arranca la música */
+intro.addEventListener("pointerdown",()=>{if(!faded&&au.paused){tryPlay();}});
+}
+</script>
+</body>
+</html>
