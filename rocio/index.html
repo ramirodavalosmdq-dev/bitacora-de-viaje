@@ -343,12 +343,16 @@ function wxSpot(t){const c=wxPlace(t),g=(t>=START&&t<END)?at(t):null;
 async function drawWx(){
   const box=$("wx"),pl=wxSpot(Date.now());
   try{
-    const u="https://api.open-meteo.com/v1/forecast?latitude="+pl[1]+"&longitude="+pl[2]+"&current=temperature_2m,weather_code,precipitation,wind_gusts_10m,is_day&hourly=weather_code,precipitation,wind_gusts_10m&forecast_hours=6&timezone=America%2FSao_Paulo&models=best_match";
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+pl[1]+"&longitude="+pl[2]+"&current=temperature_2m,weather_code,precipitation,wind_gusts_10m,is_day&hourly=weather_code,precipitation,wind_gusts_10m&forecast_hours=3&timezone=America%2FSao_Paulo&models=best_match";
     const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json(),c=d.current;
     const codes=[c.weather_code].concat(d.hourly.weather_code||[]),rain=Math.max(c.precipitation||0,...(d.hourly.precipitation||[0])),gust=Math.max(c.wind_gusts_10m||0,...(d.hourly.wind_gusts_10m||[0]));
-    let lvl="g",msg="Todo tranquilo: el tiempo está normal.";
-    if(codes.some(x=>x===96||x===99)||gust>=90){lvl="r";msg="Alerta por tormenta muy fuerte en la zona. Lo más probable es que estén resguardados. Comunicate con Ramiro: 223 693-4105.";}
-    else if(codes.some(x=>x===95||x===65||x===82)||rain>=8||gust>=60){lvl="y";msg="Atención: hay tormenta o lluvia fuerte en la zona. Es común en verano y seguro están a resguardo.";}
+    /* Semáforo tranquilo: la lluvia, las nubes y el viento normales son VERDE.
+       Amarillo: solo tormenta eléctrica con ráfagas fuertes o mucha lluvia, o temporal de viento.
+       Rojo: solo tormenta con granizo y viento, o viento extremo. Se mira ahora y las próximas 3 horas. */
+    const lluvia=c.weather_code>=51;
+    let lvl="g",msg=lluvia?"Está lloviendo, algo normal en verano. Todo tranquilo.":"Todo tranquilo: el tiempo está normal.";
+    if((codes.some(x=>x===96||x===99)&&gust>=60)||gust>=100){lvl="r";msg="Alerta por tormenta muy fuerte en la zona. Lo más probable es que estén resguardados. Comunicate con Ramiro: 223 693-4105.";}
+    else if((codes.some(x=>x>=95)&&(gust>=70||rain>=10))||rain>=20||gust>=85){lvl="y";msg="Atención: hay una tormenta fuerte en la zona. Es común en verano y seguro están a resguardo.";}
     let [ic,txt]=WXC(c.weather_code);if(c.weather_code===0&&!c.is_day)ic="🌙";
     box.innerHTML='<span class="ic" aria-hidden="true">'+ic+'</span><span class="main">'+esc(txt)+" · "+Math.round(c.temperature_2m)+'°</span><span class="sub">El tiempo ahora en '+esc(pl[0])+' · actualizado '+hm(Date.now())+'</span><div class="sem '+lvl+'"><i aria-hidden="true"><b></b><b></b><b></b></i><span>'+esc(msg)+"</span></div>";
     box.hidden=false;
