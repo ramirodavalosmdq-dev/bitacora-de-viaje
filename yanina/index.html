@@ -260,13 +260,11 @@ const S=[
 ["2026-12-22T16:20","2026-12-22T17:30","viaje","Llegan a Florianópolis y van al hotel","Aeropuerto de Florianópolis",L.fln,"",""],
 ["2026-12-22T17:30","2026-12-22T18:30","hotel","Check-in en el Iate Hotel",H1.a,H1.l,H1.c,""],
 ["2026-12-22T18:30","2026-12-22T21:00","paseo","Paseo por el centro: Mercado Público y Praça XV","A unos 20 minutos a pie del hotel",L.mercado,"",""],
-hotelNight("2026-12-22T21:00","2026-12-23T07:15",H1),
-["2026-12-23T07:15","2026-12-23T09:05","viaje","Micro a Balneário Camboriú (~1 h 30)","Sale de la terminal Rita Maria, Av. Paulo Fontes 1101, Florianópolis",L.rita,"","",1],
-["2026-12-23T09:05","2026-12-23T15:15","paseo","Parque Unipraias: teleférico, selva y playa de Laranjeiras","Av. Atlântica 6006, Barra Sul, Balneário Camboriú",L.uni,"",""],
-["2026-12-23T15:15","2026-12-23T19:00","paseo","Oceanic Aquarium, playa y cena en Barra Sul","Rua 4000, 133, Barra Sul, Balneário Camboriú",L.ocean,"",""],
-["2026-12-23T19:00","2026-12-23T20:45","paseo","Desfile de Navidad en la Avenida Atlântica","Av. Atlântica y Rua 4000, Balneário Camboriú",L.desfile,"",""],
-["2026-12-23T20:45","2026-12-23T23:35","viaje","Micro de vuelta a Florianópolis (sale 21:45)","Terminal de Camboriú, Av. Santa Catarina 347",L.rodoBC,"","",1],
-hotelNight("2026-12-23T23:35","2026-12-24T07:30",H1),
+hotelNight("2026-12-22T21:00","2026-12-23T10:45",H1),
+["2026-12-23T10:45","2026-12-23T14:00","paseo","Compras y almuerzo en el centro de Florianópolis","Centro de Florianópolis",L.mercado,"",""],
+["2026-12-23T14:00","2026-12-23T14:45","viaje","Van a la Praia da Daniela (~40 min)","Centro → norte de la isla",L.mercado,"",""],
+["2026-12-23T14:45","2026-12-23T20:15","paseo","Tarde de playa en la Praia da Daniela (agua calma y playita)","Norte de la isla de Florianópolis",L.daniela,"",""],
+hotelNight("2026-12-23T20:15","2026-12-24T07:30",H1),
 ["2026-12-24T07:30","2026-12-24T09:00","viaje","Van a Praia da Armação y cruzan en barco","Sur de la isla de Florianópolis",L.armacao,"",""],
 ["2026-12-24T09:00","2026-12-24T16:00","paseo","Día en la Ilha do Campeche","Isla frente a Praia da Armação",L.campeche,"","Con mal tiempo no hay barcos: se quedan en Florianópolis"],
 ["2026-12-24T16:00","2026-12-24T17:00","viaje","Vuelven al hotel","Praia da Armação → centro","","",""],
@@ -348,7 +346,6 @@ function drawNow(){
 const WXP={cwb:["Curitiba",-25.437,-49.257],mdp:["Mar del Plata",-38.0,-57.55],fln:["Florianópolis",-27.596,-48.549],bc:["Balneário Camboriú",-26.99,-48.63],rio:["Río de Janeiro (Recreio)",-23.02,-43.49]};
 function wxPlace(t){const T=x=>Date.parse(x+":00-03:00");
   if(t<T("2026-12-22T14:20"))return WXP.mdp;
-  if(t>=T("2026-12-23T07:15")&&t<T("2026-12-23T23:35"))return WXP.bc;
   if(t<T("2026-12-29T11:30"))return WXP.fln;
   if(t>=T("2026-12-29T16:30")&&t<T("2026-12-29T20:45"))return WXP.cwb;
   if(t<T("2027-01-01T17:15"))return WXP.rio;
@@ -406,8 +403,8 @@ async function askWx(ms){const r=$("qr"),seq=++askSeq,pl=wxSpot(ms),now=Date.now
     const [ic,txt]=WXC(c);const p=document.createElement("p");p.className="wxq";p.textContent=(ms<now-36e5?"Clima que hubo: ":ms<now+36e5?"Ahora: ":"Pronóstico: ")+ic+" "+txt+" · "+Math.round(tt)+"° en "+pl[0];r.append(p);}catch(e){}}
 qd.addEventListener("change",ask);qt.addEventListener("input",ask);
 /* cronograma */
-const TITLE={"2026-12-21":"Salida de Mar del Plata","2026-12-22":"Viaje a Florianópolis","2026-12-23":"Día en Balneário Camboriú","2026-12-24":"Ilha do Campeche · Nochebuena","2026-12-25":"Navidad en Barra da Lagoa","2026-12-26":"Playa de Canasvieiras","2026-12-27":"Jurerê, Praia do Forte y Santo Antônio","2026-12-28":"Praia da Daniela","2026-12-29":"Micro a Río con parada en Curitiba","2026-12-30":"Llegada a Río · Cristo Redentor","2026-12-31":"Playas, Pedra do Pontal y Año Nuevo","2027-01-01":"Pão de Açúcar y micro a Florianópolis","2027-01-02":"Tarde en Florianópolis y vuelo a Buenos Aires","2027-01-03":"Llegada a casa"};
-const CITY={"2026-12-21":"Mar del Plata","2026-12-22":"Mar del Plata → Florianópolis","2026-12-23":"Balneário Camboriú (vuelven a dormir a Florianópolis)","2026-12-24":"Florianópolis","2026-12-25":"Florianópolis","2026-12-26":"Florianópolis","2026-12-27":"Florianópolis","2026-12-28":"Florianópolis","2026-12-29":"Florianópolis → Curitiba → Río de Janeiro","2026-12-30":"Río de Janeiro","2026-12-31":"Río de Janeiro","2027-01-01":"Río de Janeiro → Florianópolis","2027-01-02":"Florianópolis → Ezeiza","2027-01-03":"Ezeiza → Mar del Plata"};
+const TITLE={"2026-12-21":"Salida de Mar del Plata","2026-12-22":"Viaje a Florianópolis","2026-12-23":"Compras en el centro y Praia da Daniela","2026-12-24":"Ilha do Campeche · Nochebuena","2026-12-25":"Navidad en Barra da Lagoa","2026-12-26":"Playa de Canasvieiras","2026-12-27":"Jurerê, Praia do Forte y Santo Antônio","2026-12-28":"Praia da Daniela","2026-12-29":"Micro a Río con parada en Curitiba","2026-12-30":"Llegada a Río · Cristo Redentor","2026-12-31":"Playas, Pedra do Pontal y Año Nuevo","2027-01-01":"Pão de Açúcar y micro a Florianópolis","2027-01-02":"Tarde en Florianópolis y vuelo a Buenos Aires","2027-01-03":"Llegada a casa"};
+const CITY={"2026-12-21":"Mar del Plata","2026-12-22":"Mar del Plata → Florianópolis","2026-12-23":"Florianópolis","2026-12-24":"Florianópolis","2026-12-25":"Florianópolis","2026-12-26":"Florianópolis","2026-12-27":"Florianópolis","2026-12-28":"Florianópolis","2026-12-29":"Florianópolis → Curitiba → Río de Janeiro","2026-12-30":"Río de Janeiro","2026-12-31":"Río de Janeiro","2027-01-01":"Río de Janeiro → Florianópolis","2027-01-02":"Florianópolis → Ezeiza","2027-01-03":"Ezeiza → Mar del Plata"};
 const strip=$("strip");let cur=0;
 const todayD=ymd(Date.now()),ti=DAYS.indexOf(todayD);
 const hi=DAYS.indexOf(location.hash.slice(1).replace(/^d/,""));
