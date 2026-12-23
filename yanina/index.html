@@ -281,17 +281,14 @@ hotelNight("2026-12-26T17:00","2026-12-27T08:30",H1),
 hotelNight("2026-12-27T20:30","2026-12-28T09:00",H1),
 ["2026-12-28T09:00","2026-12-28T20:15","paseo","Día de playa en la Praia da Daniela (agua calma y playita)","Norte de la isla de Florianópolis",L.daniela,"","Si el 24 no pudieron ir a la isla, hoy van a la Ilha do Campeche"],
 hotelNight("2026-12-28T20:15","2026-12-29T10:00",H1,"Última noche en Florianópolis"),
-["2026-12-29T10:00","2026-12-29T11:30","paseo","Dejan el hotel y almuerzan temprano en el Mercado Público","Centro de Florianópolis",L.mercado,"",""],
-["2026-12-29T11:30","2026-12-29T17:00","viaje","Micro a Río de Janeiro: primer tramo hasta Curitiba","Sale de la terminal Rita Maria",L.rita,"","Horario exacto: se confirma al comprar el pasaje",1],
-["2026-12-29T17:00","2026-12-29T18:45","paseo","Parada en Curitiba: cena en el Mercado Municipal","Av. Sete de Setembro 1865, enfrente de la terminal de Curitiba",L.mercCwb,"","",1],
-["2026-12-29T18:45","2026-12-29T20:15","paseo","Paseo por el Jardim Botânico de Curitiba","Jardim Botânico, Curitiba",L.jbCwb,"","",1],
-["2026-12-29T20:15","2026-12-30T12:00","viaje","Micro de Curitiba a Río de Janeiro (toda la noche)","Llega a la Rodoviária Novo Rio",L.rodoCwb,"","",1],
-["2026-12-30T12:00","2026-12-30T13:30","viaje","Llegan a Río y van directo al Cristo Redentor","Rodoviária Novo Rio → Paineiras",L.novo,"","",1],
-["2026-12-30T13:30","2026-12-30T15:15","paseo","Cristo Redentor","Corcovado, Río de Janeiro",L.paineiras,"",""],
-["2026-12-30T15:15","2026-12-30T16:00","paseo","Mirante Dona Marta","Cosme Velho, Río de Janeiro",L.dmarta,"",""],
-["2026-12-30T16:00","2026-12-30T17:00","viaje","Van al hotel en Recreio (~1 h)","Cosme Velho → Recreio",L.dmarta,"","",1],
-["2026-12-30T17:00","2026-12-30T19:00","hotel","Check-in en el eSuites Hotel Recreio Shopping",H2.a,H2.l,H2.c,""],
-["2026-12-30T19:00","2026-12-30T20:30","paseo","Cena cerca del hotel","Recreio dos Bandeirantes",L.esuites,"",""],
+["2026-12-29T10:00","2026-12-29T12:30","paseo","Dejan el hotel, último paseo por el centro y almuerzo en el Mercado Público","Centro de Florianópolis",L.mercado,"",""],
+["2026-12-29T12:30","2026-12-30T09:00","viaje","Micro a Río de Janeiro (sale 13:00, toda la noche, con parada en Curitiba)","Sale de la terminal Rita Maria; llega a la Rodoviária Novo Rio a las 9:00",L.rita,"","Asientos 17, 18 y 20",1],
+["2026-12-30T09:00","2026-12-30T10:30","viaje","Llegan a Río y van directo al Cristo Redentor","Rodoviária Novo Rio → Paineiras",L.novo,"","",1],
+["2026-12-30T10:30","2026-12-30T12:15","paseo","Cristo Redentor","Corcovado, Río de Janeiro",L.paineiras,"",""],
+["2026-12-30T12:15","2026-12-30T13:00","paseo","Mirante Dona Marta","Cosme Velho, Río de Janeiro",L.dmarta,"",""],
+["2026-12-30T13:00","2026-12-30T14:00","viaje","Van al hotel en Recreio (~1 h)","Cosme Velho → Recreio",L.dmarta,"","",1],
+["2026-12-30T14:00","2026-12-30T17:30","hotel","Check-in en el eSuites Hotel Recreio Shopping, almuerzo y descanso",H2.a,H2.l,H2.c,""],
+["2026-12-30T17:30","2026-12-30T20:30","paseo","Playa de Recreio al atardecer y cena cerca del hotel","Recreio dos Bandeirantes",L.rec,"",""],
 hotelNight("2026-12-30T20:30","2026-12-31T07:30",H2),
 ["2026-12-31T07:30","2026-12-31T12:30","paseo","Playas Prainha y Grumari","A 15 min del hotel",L.prainha,"",""],
 ["2026-12-31T12:30","2026-12-31T16:30","hotel","Almuerzo y descanso en el hotel",H2.a,H2.l,H2.c,""],
@@ -346,8 +343,7 @@ function drawNow(){
 const WXP={cwb:["Curitiba",-25.437,-49.257],mdp:["Mar del Plata",-38.0,-57.55],fln:["Florianópolis",-27.596,-48.549],bc:["Balneário Camboriú",-26.99,-48.63],rio:["Río de Janeiro (Recreio)",-23.02,-43.49]};
 function wxPlace(t){const T=x=>Date.parse(x+":00-03:00");
   if(t<T("2026-12-22T14:20"))return WXP.mdp;
-  if(t<T("2026-12-29T11:30"))return WXP.fln;
-  if(t>=T("2026-12-29T16:30")&&t<T("2026-12-29T20:45"))return WXP.cwb;
+  if(t<T("2026-12-29T13:00"))return WXP.fln;
   if(t<T("2027-01-01T17:15"))return WXP.rio;
   if(t<T("2027-01-02T21:55"))return WXP.fln;
   return WXP.mdp;}
@@ -403,7 +399,7 @@ async function askWx(ms){const r=$("qr"),seq=++askSeq,pl=wxSpot(ms),now=Date.now
     const [ic,txt]=WXC(c);const p=document.createElement("p");p.className="wxq";p.textContent=(ms<now-36e5?"Clima que hubo: ":ms<now+36e5?"Ahora: ":"Pronóstico: ")+ic+" "+txt+" · "+Math.round(tt)+"° en "+pl[0];r.append(p);}catch(e){}}
 qd.addEventListener("change",ask);qt.addEventListener("input",ask);
 /* cronograma */
-const TITLE={"2026-12-21":"Salida de Mar del Plata","2026-12-22":"Viaje a Florianópolis","2026-12-23":"Compras en el centro y Praia da Daniela","2026-12-24":"Ilha do Campeche · Nochebuena","2026-12-25":"Navidad en Barra da Lagoa","2026-12-26":"Playa de Canasvieiras","2026-12-27":"Jurerê, Praia do Forte y Santo Antônio","2026-12-28":"Praia da Daniela","2026-12-29":"Micro a Río con parada en Curitiba","2026-12-30":"Llegada a Río · Cristo Redentor","2026-12-31":"Playas, Pedra do Pontal y Año Nuevo","2027-01-01":"Pão de Açúcar y micro a Florianópolis","2027-01-02":"Tarde en Florianópolis y vuelo a Buenos Aires","2027-01-03":"Llegada a casa"};
+const TITLE={"2026-12-21":"Salida de Mar del Plata","2026-12-22":"Viaje a Florianópolis","2026-12-23":"Compras en el centro y Praia da Daniela","2026-12-24":"Ilha do Campeche · Nochebuena","2026-12-25":"Navidad en Barra da Lagoa","2026-12-26":"Playa de Canasvieiras","2026-12-27":"Jurerê, Praia do Forte y Santo Antônio","2026-12-28":"Praia da Daniela","2026-12-29":"Micro a Río de Janeiro (sale 13:00)","2026-12-30":"Llegada a Río · Cristo Redentor","2026-12-31":"Playas, Pedra do Pontal y Año Nuevo","2027-01-01":"Pão de Açúcar y micro a Florianópolis","2027-01-02":"Tarde en Florianópolis y vuelo a Buenos Aires","2027-01-03":"Llegada a casa"};
 const CITY={"2026-12-21":"Mar del Plata","2026-12-22":"Mar del Plata → Florianópolis","2026-12-23":"Florianópolis","2026-12-24":"Florianópolis","2026-12-25":"Florianópolis","2026-12-26":"Florianópolis","2026-12-27":"Florianópolis","2026-12-28":"Florianópolis","2026-12-29":"Florianópolis → Curitiba → Río de Janeiro","2026-12-30":"Río de Janeiro","2026-12-31":"Río de Janeiro","2027-01-01":"Río de Janeiro → Florianópolis","2027-01-02":"Florianópolis → Ezeiza","2027-01-03":"Ezeiza → Mar del Plata"};
 const strip=$("strip");let cur=0;
 const todayD=ymd(Date.now()),ti=DAYS.indexOf(todayD);
